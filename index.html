@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Hitster Bingo">
+    <title>Hitster Bingo – Digital Snurra</title>
+
+    <!-- Inbäddat PWA-manifest via Data-URI med SVG-discokula som ikon -->
+    <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Hitster%20Bingo%20Snurra%22%2C%22short_name%22%3A%22Hitster%20Bingo%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait%22%2C%22background_color%22%3A%22%230a0a0f%22%2C%22theme_color%22%3A%22%230a0a0f%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20192%20192'%3E%3Crect%20width%3D'192'%20height%3D'192'%20rx%3D'42'%20fill%3D'%230a0a0f'%2F%3E%3Cdefs%3E%3CradialGradient%20id%3D'g'%20cx%3D'35%25'%20cy%3D'30%25'%20r%3D'65%25'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ffffff'%2F%3E%3Cstop%20offset%3D'45%25'%20stop-color%3D'%23e879f9'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%231e293b'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D'96'%20cy%3D'96'%20r%3D'64'%20fill%3D'url(%23g)'%20stroke%3D'%23ffffff'%20stroke-width%3D'4'%2F%3E%3Cpath%20d%3D'M96%2032v128M32%2096h128M50%2050l92%2092M142%2050l-92%2092'%20stroke%3D'rgba(255%2C255%2C255%2C0.35)'%20stroke-width%3D'2'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%20512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+
+    <!-- Apple Touch Icon -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='%230a0a0f'/><circle cx='96' cy='96' r='64' fill='%23e879f9' stroke='%23ffffff' stroke-width='4'/></svg>">
+
+    <!-- Tailwind CSS & Fonter -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* Grundläggande mörkt neon-tema */
+        :root {
+            --bg-dark: #0a0a0f;
+            --board-black: #0f0f16;
+            --yellow: #facc15;
+            --green: #4ade80;
+            --purple: #a78bfa;
+            --blue: #38bdf8;
+            --pink: #e879f9;
+        }
+
+        html, body {
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(168, 85, 247, 0.16), transparent 55%),
+                radial-gradient(circle at 10% 80%, rgba(56, 189, 248, 0.12), transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(232, 121, 249, 0.12), transparent 45%);
+        }
+
+        .font-display {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .neon-text-title {
+            text-shadow: 0 0 12px rgba(232, 121, 249, 0.7), 0 0 28px rgba(56, 189, 248, 0.45);
+        }
+
+        /* Spelplanens behållare */
+        .board-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+            border-radius: 9999px;
+            box-shadow:
+                0 0 0 3px rgba(255, 255, 255, 0.08),
+                0 25px 60px -15px rgba(0, 0, 0, 0.92),
+                0 0 48px rgba(168, 85, 247, 0.2);
+            background: #0a0a0f;
+            user-select: none;
+        }
+
+        /* Spelplanens SVG som snurrar */
+        #board-svg {
+            will-change: transform;
+            transform-origin: 50% 50%;
+        }
+
+        /* Discokula + visare i mitten */
+        .disco-ball-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 31%;
+            height: 31%;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Visare / pil som alltid pekar uppåt */
+        .pointer-ring {
+            position: absolute;
+            inset: -18%;
+            z-index: 19;
+            pointer-events: none;
+        }
+
+        .disco-ball-btn {
+            pointer-events: auto;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.48);
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #cbd5e1 15%, #64748b 45%, #1e293b 80%, #090d16 100%);
+            box-shadow:
+                0 0 25px rgba(255, 255, 255, 0.35),
+                0 0 45px rgba(232, 121, 249, 0.4),
+                inset 0 0 20px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .disco-ball-btn:hover:not(:disabled) {
+            transform: scale(1.04);
+            box-shadow:
+                0 0 32px rgba(255, 255, 255, 0.55),
+                0 0 55px rgba(56, 189, 248, 0.55),
+                inset 0 0 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .disco-ball-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .disco-ball-btn:disabled {
+            cursor: wait;
+        }
+
+        .disco-facets {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background-image:
+                repeating-linear-gradient(0deg, transparent 0px, transparent 10px, rgba(255,255,255,0.22) 10px, rgba(255,255,255,0.22) 11px),
+                repeating-linear-gradient(90deg, transparent 0px, transparent 10px, rgba(0,0,0,0.25) 10px, rgba(0,0,0,0.25) 11px);
+            mask-image: radial-gradient(circle, black 62%, rgba(0,0,0,0.4) 100%);
+            -webkit-mask-image: radial-gradient(circle, black 62%, rgba(0,0,0,0.4) 100%);
+            opacity: 0.75;
+            pointer-events: none;
+        }
+
+        .disco-shine {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                rgba(232,121,249,0.3),
+                transparent 20%,
+                rgba(56,189,248,0.3),
+                transparent 45%,
+                rgba(250,204,21,0.25),
+                transparent 70%,
+                rgba(74,222,128,0.25),
+                transparent
+            );
+            animation: slowSpin 12s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes slowSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Visare / pil som snurrar runt discokulan */
+        .pointer-ring {
+            position: absolute;
+            inset: -18%;
+            z-index: 19;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .pointer-arrow {
+            position: absolute;
+            top: -12%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 44px;
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 18px rgba(232, 121, 249, 0.85));
+        }
+
+        /* Sektor-highlight */
+        .sector-group {
+            transition: opacity 0.15s ease, filter 0.15s ease;
+        }
+
+        .sector-group.active-pass {
+            filter: brightness(1.35) drop-shadow(0 0 12px currentColor);
+        }
+
+        .sector-group.winner {
+            animation: winnerPulse 1.1s ease-in-out infinite alternate;
+        }
+
+        .sector-group.dimmed {
+            opacity: 0.35;
+        }
+
+        @keyframes winnerPulse {
+            0% { filter: brightness(1.2) drop-shadow(0 0 8px currentColor); }
+            100% { filter: brightness(1.55) drop-shadow(0 0 22px currentColor); }
+        }
+
+        /* Konfetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5">
+    <!-- Konfetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header & Kontroller -->
+    <header class="w-full max-w-lg flex flex-col items-center gap-3 z-10">
+        <div class="w-full flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+                <h1 class="font-display font-black text-2xl sm:text-3xl tracking-wider text-white neon-text-title leading-none">
+                    HITSTER <span class="text-fuchsia-400">BINGO</span>
+                </h1>
+                <span class="text-[11px] text-slate-400 tracking-widest uppercase mt-1">Digital Spelplan & Snurra</span>
+            </div>
+
+            <!-- Knappar uppe till höger: Helskärm + Ljud -->
+            <div class="flex items-center gap-2">
+                <button id="fullscreen-btn" type="button" onclick="toggleFullscreen()" aria-label="Växla helskärm" title="Helskärm" class="flex items-center justify-center w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-200 hover:border-sky-400/70 transition shadow-lg">
+                    <svg id="fs-icon-enter" class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                        <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+                        <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+                        <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                    </svg>
+                    <svg id="fs-icon-exit" class="w-4 h-4 text-sky-400 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+                        <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+                        <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+                        <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                </button>
+
+                <button id="sound-toggle" type="button" aria-label="Växla ljud" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900/90 border border-slate-700/80 text-slate-200 hover:border-fuchsia-400/70 transition text-xs font-semibold shadow-lg">
+                    <svg id="sound-icon-on" class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                    </svg>
+                    <svg id="sound-icon-off" class="w-4 h-4 text-slate-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                        <line x1="23" y1="9" x2="17" y2="15"></line>
+                        <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <span id="sound-label">Ljud på</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Växlare: Nybörjare / Expert -->
+        <div class="w-full p-1 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-2 gap-1 shadow-inner">
+            <button id="tab-a" type="button" onclick="switchSide('A')" class="py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40">
+                <span class="font-display">NYBÖRJARE</span>
+            </button>
+            <button id="tab-b" type="button" onclick="switchSide('B')" class="py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+                <span class="font-display">EXPERT</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Huvudområde: Snurran -->
+    <main class="w-full flex-1 flex flex-col items-center justify-center my-4 sm:my-5 gap-4 z-10">
+        <!-- Spelplanen -->
+        <div class="board-wrapper" id="board-wrapper">
+            <svg id="board-svg" viewBox="0 0 600 600" class="w-full h-full block"></svg>
+
+            <!-- Discokula + Visare i mitten -->
+            <div class="disco-ball-container">
+                <div class="pointer-ring" id="pointer-ring">
+                    <svg class="pointer-arrow" viewBox="0 0 40 50">
+                        <defs>
+                            <linearGradient id="arrowGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#ffffff" />
+                                <stop offset="100%" stop-color="#e879f9" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M20 0 L38 38 L20 30 L2 38 Z" fill="url(#arrowGrad)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                </div>
+
+                <button id="spin-btn-center" type="button" class="disco-ball-btn" onclick="spinWheel()" aria-label="Snurra">
+                    <div class="disco-facets"></div>
+                    <div class="disco-shine"></div>
+                    <span class="relative z-10 font-display font-black text-white text-base sm:text-xl tracking-widest drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">SNURRA</span>
+                    <span id="side-badge" class="relative z-10 text-[10px] font-bold tracking-widest text-fuchsia-200 uppercase drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)] mt-0.5">Nybörjare</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Resultatbanner & Timer -->
+        <div class="w-full max-w-lg flex flex-col gap-3">
+            <!-- Resultatkort -->
+            <div id="result-card" class="w-full rounded-2xl bg-slate-900/90 border border-slate-800 p-4 text-center shadow-2xl transition-all duration-300">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <span id="result-dot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                    <span id="result-kicker" class="text-[11px] font-bold tracking-widest uppercase text-slate-400">Nybörjare</span>
+                </div>
+                <div id="result-title" class="font-display font-black text-xl sm:text-2xl text-white tracking-wider">Tryck på discokulan!</div>
+                <p id="result-desc" class="text-xs sm:text-sm text-slate-300 mt-1">Snurra fram nästa kategori för Hitster Bingo.</p>
+            </div>
+
+            <!-- Knapprad: Snurra + Timer -->
+            <div class="grid grid-cols-2 gap-3">
+                <button id="spin-btn-main" type="button" onclick="spinWheel()" class="py-3.5 px-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-sky-500 text-white font-display font-bold tracking-wider text-sm sm:text-base shadow-lg shadow-fuchsia-900/40 hover:brightness-110 active:scale-95 transition">
+                    SNURRA
+                </button>
+
+                <button id="timer-btn" type="button" onclick="toggleTimer()" class="py-3.5 px-4 rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 hover:border-sky-400/70 active:scale-95 transition shadow-lg">
+                    <svg class="w-5 h-5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="13" r="8"></circle>
+                        <path d="M12 9v4l2 2"></path>
+                        <path d="M9 2h6"></path>
+                    </svg>
+                    <span id="timer-label" class="font-display tracking-wider">30s Timer</span>
+                </button>
+            </div>
+
+            <!-- Valbara tider för timern -->
+            <div class="w-full p-1 rounded-xl bg-slate-900/80 border border-slate-800/90 grid grid-cols-4 gap-1 shadow-inner" role="group" aria-label="Välj timertid">
+                <button type="button" id="timer-opt-10" onclick="selectTimerDuration(10)" class="py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all text-slate-400 hover:text-white">10s</button>
+                <button type="button" id="timer-opt-15" onclick="selectTimerDuration(15)" class="py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all text-slate-400 hover:text-white">15s</button>
+                <button type="button" id="timer-opt-20" onclick="selectTimerDuration(20)" class="py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all text-slate-400 hover:text-white">20s</button>
+                <button type="button" id="timer-opt-30" onclick="selectTimerDuration(30)" class="py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all bg-sky-500/20 text-sky-300 border border-sky-400/70 shadow-[0_0_12px_rgba(56,189,248,0.25)]">30s</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Sidfot -->
+    <footer class="w-full max-w-lg text-center text-[11px] text-slate-500 pb-2 z-10">
+        Hitster Bingo Digital Snurra • Tryck på en tårtbit för att förhandsvisa kategorin
+    </footer>
+
+    <script>
+        // --- 1. DATA & KATEGORIER ---
+        const SIDES = {
+            A: {
+                name: 'Nybörjare',
+                short: 'Nybörjare',
+                labelLetter: 'A',
+                sectors: [
+                    {
+                        id: 'a-yellow',
+                        color: '#facc15',
+                        colorName: 'GUL',
+                        fill: '#e6d85a',
+                        glow: 'rgba(250, 204, 21, 0.85)',
+                        title: '4 år hit eller dit',
+                        desc: 'Gissa årtal inom 4 år. Om du gissar exakt rätt får du radera ett kryss på en motspelares bricka!',
+                        icon: 'num4'
+                    },
+                    {
+                        id: 'a-green',
+                        color: '#4ade80',
+                        colorName: 'GRÖN',
+                        fill: '#74c69d',
+                        glow: 'rgba(74, 222, 128, 0.85)',
+                        title: 'Grupp eller soloartist',
+                        desc: 'Skriv ner om låten framförs av en soloartist eller en grupp. Samarbeten/duetter räknas som grupper.',
+                        icon: 'groupSolo'
+                    },
+                    {
+                        id: 'a-purple',
+                        color: '#a78bfa',
+                        colorName: 'LILA',
+                        fill: '#a68fd8',
+                        glow: 'rgba(167, 139, 250, 0.85)',
+                        title: 'Årtionde',
+                        desc: 'Skriv ner vilket årtionde låten släpptes, t.ex. "1960" eller "60-talet".',
+                        icon: 'decades'
+                    },
+                    {
+                        id: 'a-blue',
+                        color: '#38bdf8',
+                        colorName: 'BLÅ',
+                        fill: '#5bb5f0',
+                        glow: 'rgba(56, 189, 248, 0.85)',
+                        title: '2 år hit eller dit',
+                        desc: 'Gissa årtal inom 2 år. Om du gissar exakt rätt får du radera ett kryss på en motspelares bricka!',
+                        icon: 'num2'
+                    },
+                    {
+                        id: 'a-pink',
+                        color: '#e879f9',
+                        colorName: 'ROSA',
+                        fill: '#b556a3',
+                        glow: 'rgba(232, 121, 249, 0.85)',
+                        title: 'Före 2000?',
+                        desc: 'Skriv "Ja" om låten släpptes före 2000 och "Nej" om 2000 eller senare. (Exakt år 2000 räknas som "Nej".)',
+                        icon: 'y2000'
+                    }
+                ]
+            },
+            B: {
+                name: 'Expert',
+                short: 'Expert',
+                labelLetter: 'B',
+                sectors: [
+                    {
+                        id: 'b-pink',
+                        color: '#e879f9',
+                        colorName: 'ROSA',
+                        fill: '#b556a3',
+                        glow: 'rgba(232, 121, 249, 0.85)',
+                        title: 'Exakt årtal',
+                        desc: 'Skriv exakt år som som låten släpptes.',
+                        icon: 'bullseye'
+                    },
+                    {
+                        id: 'b-blue',
+                        color: '#38bdf8',
+                        colorName: 'BLÅ',
+                        fill: '#5bb5f0',
+                        glow: 'rgba(56, 189, 248, 0.85)',
+                        title: '3 år hit eller dit',
+                        desc: 'Skriv vilket år låten släpptes. 1 poäng om det ligger inom 3 år.',
+                        icon: 'num3'
+                    },
+                    {
+                        id: 'b-green',
+                        color: '#4ade80',
+                        colorName: 'GRÖN',
+                        fill: '#74c69d',
+                        glow: 'rgba(74, 222, 128, 0.85)',
+                        title: 'Låttitel',
+                        desc: 'Skriv ner vad låten heter. Nästan rätt avgörs av de andra spelarna.',
+                        icon: 'band'
+                    },
+                    {
+                        id: 'b-purple',
+                        color: '#a78bfa',
+                        colorName: 'LILA',
+                        fill: '#a68fd8',
+                        glow: 'rgba(167, 139, 250, 0.85)',
+                        title: 'Årtionde',
+                        desc: 'Skriv ner vilket årtionde låten släpptes, t.ex. "1960" eller "60-talet".',
+                        icon: 'decades'
+                    },
+                    {
+                        id: 'b-yellow',
+                        color: '#facc15',
+                        colorName: 'GUL',
+                        fill: '#e6d85a',
+                        glow: 'rgba(250, 204, 21, 0.85)',
+                        title: 'Namnge gruppen eller artisten',
+                        desc: 'Skriv ner svaret! Vid samarbeten accepteras den huvudsakliga soloartisten.',
+                        icon: 'mic'
+                    }
+                ]
+            }
+        };
+
+        // --- 2. TILLSTÅND ---
+        let currentSide = 'A';
+        let isSpinning = false;
+        let currentRotation = 0;
+        let soundEnabled = true;
+        let lastSectorIndex = -1;
+        let audioCtx = null;
+
+        let timerInterval = null;
+        let timerFastTickTimeout = null;
+        let timerDuration = 30;
+        let timerRemaining = 30;
+        let timerRunning = false;
+
+        // --- 3. LJUDHANTERING (WEB AUDIO API) ---
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(function () {});
+            }
+            return audioCtx;
+        }
+
+        function playTickSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(920, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.03);
+            gain.gain.setValueAtTime(0.06, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.045);
+        }
+
+        function playWinSound() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.08, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.38);
+            });
+        }
+
+        document.getElementById('sound-toggle').addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+            document.getElementById('sound-label').textContent = soundEnabled ? 'Ljud på' : 'Ljud av';
+        });
+
+        // --- 4. NEON-IKONER FÖR VARJE KATEGORI ---
+        function getIconMarkup(type, color) {
+            switch (type) {
+                case 'num4':
+                    return `<text x="0" y="24" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="78" fill="none" stroke="${color}" stroke-width="5">4</text>`;
+                case 'num3':
+                    return `<text x="0" y="24" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="78" fill="none" stroke="${color}" stroke-width="5">3</text>`;
+                case 'num2':
+                    return `<text x="0" y="24" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="78" fill="none" stroke="${color}" stroke-width="5">2</text>`;
+                case 'y2000':
+                    return `<text x="0" y="-4" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="38" fill="none" stroke="${color}" stroke-width="3">20</text>
+                            <text x="0" y="32" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="38" fill="none" stroke="${color}" stroke-width="3">00</text>`;
+                case 'decades':
+                    return `<text x="0" y="20" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="58" fill="none" stroke="${color}" stroke-width="3.5">0's</text>`;
+                case 'bullseye':
+                    return `<circle cx="0" cy="0" r="36" fill="none" stroke="${color}" stroke-width="4.5" />
+                            <circle cx="0" cy="0" r="22" fill="none" stroke="${color}" stroke-width="4.5" />
+                            <circle cx="0" cy="0" r="8" fill="${color}" />`;
+                case 'band':
+                    return `<g fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M-22 18 V-18 L24 -28 V8"></path>
+                                <circle cx="-30" cy="18" r="9"></circle>
+                                <circle cx="16" cy="8" r="9"></circle>
+                            </g>`;
+                case 'groupSolo':
+                    return `<g fill="none" stroke="${color}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="-12" cy="-14" r="9"></circle>
+                                <path d="M-28 18 C-28 4, -20 0, -12 0 C-4 0, 4 4, 4 18"></path>
+                                <circle cx="16" cy="-10" r="7.5"></circle>
+                                <path d="M6 18 C6 7, 11 4, 16 4 C22 4, 28 7, 28 18"></path>
+                            </g>`;
+                case 'mic':
+                    return `<g fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="-13" y="-36" width="26" height="40" rx="13"></rect>
+                                <path d="M-20 -10 C-20 14, 20 14, 20 -10"></path>
+                                <line x1="0" y1="8" x2="0" y2="34"></line>
+                                <line x1="-14" y1="34" x2="14" y2="34"></line>
+                            </g>`;
+                default:
+                    return '';
+            }
+        }
+
+        // --- 5. RITA SPELPLANEN ---
+        function polarToCartesian(cx, cy, r, angleDeg) {
+            const rad = (angleDeg - 90) * Math.PI / 180;
+            return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+        }
+
+        function renderBoard() {
+            const svg = document.getElementById('board-svg');
+            const side = SIDES[currentSide];
+            const cx = 300;
+            const cy = 300;
+            const rOuter = 292;
+            const rInner = 98;
+            const rIcon = 180;
+            const rColorText = 250;
+            const sectorAngle = 360 / side.sectors.length;
+
+            let markup = `<defs>
+                <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
+            <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0f0f16" stroke="rgba(255,255,255,0.12)" stroke-width="2" />`;
+
+            side.sectors.forEach(function (sector, i) {
+                const startAngle = i * sectorAngle - sectorAngle / 2;
+                const endAngle = startAngle + sectorAngle;
+                const midAngle = i * sectorAngle;
+
+                const p1 = polarToCartesian(cx, cy, rOuter, startAngle);
+                const p2 = polarToCartesian(cx, cy, rOuter, endAngle);
+                const p3 = polarToCartesian(cx, cy, rInner, endAngle);
+                const p4 = polarToCartesian(cx, cy, rInner, startAngle);
+
+                const pathD = [
+                    `M ${p1.x} ${p1.y}`,
+                    `A ${rOuter} ${rOuter} 0 0 1 ${p2.x} ${p2.y}`,
+                    `L ${p3.x} ${p3.y}`,
+                    `A ${rInner} ${rInner} 0 0 0 ${p4.x} ${p4.y}`,
+                    'Z'
+                ].join(' ');
+
+                const iconPos = polarToCartesian(cx, cy, rIcon, midAngle);
+                const colorTextPos = polarToCartesian(cx, cy, rColorText, midAngle);
+                const lineStart = polarToCartesian(cx, cy, rInner + 4, endAngle);
+                const lineEnd = polarToCartesian(cx, cy, rOuter - 20, endAngle);
+                const letterPos = polarToCartesian(cx, cy, rOuter - 11, endAngle);
+
+                markup += `<g class="sector-group" id="sector-${i}" style="color: ${sector.color}; cursor: pointer;" onclick="previewSector(${i})">
+                    <path d="${pathD}" fill="${sector.color}" fill-opacity="0.08" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                    <g transform="translate(${colorTextPos.x}, ${colorTextPos.y}) rotate(${midAngle})">
+                        <text x="0" y="5" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="14" font-weight="800" letter-spacing="1.5" fill="${sector.color}" fill-opacity="0.95">${sector.colorName}</text>
+                    </g>
+                    <g transform="translate(${iconPos.x}, ${iconPos.y}) rotate(${midAngle})" filter="url(#neonGlow)">
+                        ${getIconMarkup(sector.icon, sector.color)}
+                    </g>
+                    <line x1="${lineStart.x}" y1="${lineStart.y}" x2="${lineEnd.x}" y2="${lineEnd.y}" stroke="${sector.color}" stroke-width="2.5" stroke-opacity="0.65" />
+                    <text x="${letterPos.x}" y="${letterPos.y + 4}" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="800" fill="rgba(255,255,255,0.65)">${side.labelLetter}</text>
+                </g>`;
+            });
+
+            markup += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="#0a0a0f" stroke="rgba(255,255,255,0.18)" stroke-width="2" />`;
+            svg.innerHTML = markup;
+        }
+
+        function clearSectorHighlights() {
+            const sectors = SIDES[currentSide].sectors;
+            sectors.forEach(function (_, i) {
+                const el = document.getElementById('sector-' + i);
+                if (el) {
+                    el.classList.remove('active-pass', 'winner', 'dimmed');
+                }
+            });
+        }
+
+        function previewSector(index) {
+            if (isSpinning) return;
+            const sector = SIDES[currentSide].sectors[index];
+            clearSectorHighlights();
+            SIDES[currentSide].sectors.forEach(function (_, i) {
+                const el = document.getElementById('sector-' + i);
+                if (el) {
+                    el.classList.toggle('winner', i === index);
+                    el.classList.toggle('dimmed', i !== index);
+                }
+            });
+            showResult(sector);
+        }
+
+        // --- 6. BYT SIDA (A / B) ---
+        function switchSide(side) {
+            if (isSpinning || currentSide === side) return;
+            currentSide = side;
+            const tabA = document.getElementById('tab-a');
+            const tabB = document.getElementById('tab-b');
+
+            if (side === 'A') {
+                tabA.className = 'py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40';
+                tabB.className = 'py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+            } else {
+                tabB.className = 'py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-900/40';
+                tabA.className = 'py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+            }
+
+            document.getElementById('side-badge').textContent = SIDES[side].short;
+            renderBoard();
+            resetResultCard();
+        }
+
+        function resetResultCard() {
+            const card = document.getElementById('result-card');
+            card.style.borderColor = '';
+            card.style.boxShadow = '';
+            document.getElementById('result-dot').style.backgroundColor = '#475569';
+            document.getElementById('result-kicker').textContent = SIDES[currentSide].name;
+            document.getElementById('result-title').textContent = 'Tryck på discokulan!';
+            document.getElementById('result-title').style.color = '#ffffff';
+            document.getElementById('result-desc').textContent = 'Snurra fram nästa kategori för Hitster Bingo.';
+        }
+
+        function showResult(sector) {
+            const card = document.getElementById('result-card');
+            card.style.borderColor = sector.color;
+            card.style.boxShadow = `0 0 28px ${sector.glow}`;
+            document.getElementById('result-dot').style.backgroundColor = sector.color;
+            document.getElementById('result-kicker').textContent = SIDES[currentSide].name;
+            const titleEl = document.getElementById('result-title');
+            titleEl.textContent = sector.title;
+            titleEl.style.color = sector.color;
+            document.getElementById('result-desc').textContent = sector.desc;
+        }
+
+        // --- 7. SNURRA HJULET ---
+        function spinWheel() {
+            if (isSpinning) return;
+            ensureAudio();
+            resetTimer();
+            clearSectorHighlights();
+            isSpinning = true;
+
+            const btnCenter = document.getElementById('spin-btn-center');
+            const btnMain = document.getElementById('spin-btn-main');
+            btnCenter.disabled = true;
+            btnMain.disabled = true;
+
+            document.getElementById('result-title').textContent = 'Snurrar...';
+            document.getElementById('result-title').style.color = '#ffffff';
+            document.getElementById('result-desc').textContent = 'Vilken kategori blir det?';
+
+            const numSectors = SIDES[currentSide].sectors.length;
+            const sectorAngle = 360 / numSectors;
+            const extraSpins = 5 + Math.floor(Math.random() * 4);
+            const randomOffset = Math.random() * 360;
+            const startRotation = currentRotation;
+            const targetRotation = startRotation + extraSpins * 360 + randomOffset;
+            const duration = 3800 + Math.random() * 900;
+            const startTime = performance.now();
+            const boardEl = document.getElementById('board-svg');
+
+            function easeOutCubic(t) {
+                return 1 - Math.pow(1 - t, 3);
+            }
+
+            // När spelplanen roterar medsols `deg` grader hamnar vinkeln (-deg) rakt upp under pilen
+            function getSectorAtAngle(deg) {
+                const angleUnderPointer = ((-deg % 360) + 360) % 360;
+                return Math.floor(((angleUnderPointer + sectorAngle / 2) % 360) / sectorAngle) % numSectors;
+            }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutCubic(progress);
+                currentRotation = startRotation + (targetRotation - startRotation) * eased;
+                boardEl.style.transform = `rotate(${currentRotation}deg)`;
+
+                const idx = getSectorAtAngle(currentRotation);
+                if (idx !== lastSectorIndex) {
+                    lastSectorIndex = idx;
+                    playTickSound();
+                    clearSectorHighlights();
+                    const el = document.getElementById('sector-' + idx);
+                    if (el) el.classList.add('active-pass');
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                    btnCenter.disabled = false;
+                    btnMain.disabled = false;
+                    const winnerIdx = getSectorAtAngle(currentRotation);
+                    const winnerSector = SIDES[currentSide].sectors[winnerIdx];
+                    clearSectorHighlights();
+                    SIDES[currentSide].sectors.forEach(function (_, i) {
+                        const el = document.getElementById('sector-' + i);
+                        if (el) {
+                            el.classList.toggle('winner', i === winnerIdx);
+                            el.classList.toggle('dimmed', i !== winnerIdx);
+                        }
+                    });
+                    showResult(winnerSector);
+                    playWinSound();
+                    launchConfetti(winnerSector.color);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- 8. VALBAR TIMER (10, 15, 20, 30 SEKUNDER) ---
+        function selectTimerDuration(seconds) {
+            timerDuration = seconds;
+            [10, 15, 20, 30].forEach(function (val) {
+                const opt = document.getElementById('timer-opt-' + val);
+                if (!opt) return;
+                if (val === seconds) {
+                    opt.className = 'py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all bg-sky-500/20 text-sky-300 border border-sky-400/70 shadow-[0_0_12px_rgba(56,189,248,0.25)]';
+                } else {
+                    opt.className = 'py-2 rounded-lg text-xs font-display font-bold tracking-wider transition-all text-slate-400 hover:text-white';
+                }
+            });
+            resetTimer();
+        }
+
+        function updateTimerUI() {
+            const label = document.getElementById('timer-label');
+            const btn = document.getElementById('timer-btn');
+            label.textContent = timerRemaining + 's';
+            if (timerRemaining <= 5 && timerRemaining > 0) {
+                btn.classList.add('border-rose-500', 'text-rose-400');
+                btn.classList.remove('border-sky-400');
+            } else if (timerRunning) {
+                btn.classList.add('border-sky-400');
+                btn.classList.remove('border-rose-500', 'text-rose-400');
+            }
+        }
+
+        function toggleTimer() {
+            ensureAudio();
+            if (timerRunning) {
+                resetTimer();
+                return;
+            }
+            timerRemaining = timerDuration;
+            timerRunning = true;
+            updateTimerUI();
+            playTimerTick(timerRemaining <= 5);
+
+            timerInterval = setInterval(function () {
+                timerRemaining--;
+                updateTimerUI();
+                if (timerRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    if (timerFastTickTimeout) clearTimeout(timerFastTickTimeout);
+                    timerRunning = false;
+                    document.getElementById('timer-label').textContent = 'Tiden är ute!';
+                    document.getElementById('timer-btn').classList.add('border-rose-500', 'text-rose-400');
+                    playTimerDone();
+                } else if (timerRemaining <= 5) {
+                    // Snabbare dubbel-tick när det är 5 sekunder eller mindre kvar
+                    playTimerTick(true);
+                    timerFastTickTimeout = setTimeout(function () {
+                        if (timerRunning) playTimerTick(true);
+                    }, 500);
+                } else {
+                    playTimerTick(false);
+                }
+            }, 1000);
+        }
+
+        function resetTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            if (timerFastTickTimeout) clearTimeout(timerFastTickTimeout);
+            timerRunning = false;
+            timerRemaining = timerDuration;
+            const btn = document.getElementById('timer-btn');
+            btn.classList.remove('border-rose-500', 'text-rose-400', 'border-sky-400');
+            document.getElementById('timer-label').textContent = timerDuration + 's Timer';
+        }
+
+        function playTimerTick(isUrgent) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = isUrgent ? 'square' : 'sine';
+            osc.frequency.setValueAtTime(isUrgent ? 1050 : 780, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(isUrgent ? 620 : 420, ctx.currentTime + 0.035);
+            gain.gain.setValueAtTime(isUrgent ? 0.075 : 0.055, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.05);
+        }
+
+        function playTimerDone() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            [0, 0.18, 0.36].forEach(function (offset) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(520, now + offset);
+                osc.frequency.exponentialRampToValueAtTime(260, now + offset + 0.14);
+                gain.gain.setValueAtTime(0.08, now + offset);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.15);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + offset);
+                osc.stop(now + offset + 0.16);
+            });
+        }
+
+        // --- 9. KONFETTI ---
+        function launchConfetti(primaryColor) {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const colors = [primaryColor, '#ffffff', '#facc15', '#e879f9', '#38bdf8', '#4ade80'];
+            const particles = Array.from({ length: 65 }, function () {
+                return {
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 0.8) * 14,
+                    size: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1,
+                    decay: 0.012 + Math.random() * 0.01
+                };
+            });
+
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                particles.forEach(function (p) {
+                    if (p.life <= 0) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35;
+                    p.life -= p.decay;
+                    ctx.globalAlpha = Math.max(0, p.life);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+                });
+                ctx.globalAlpha = 1;
+                if (alive) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // --- 10. HELSKÄRM & SERVICE WORKER ---
+        function toggleFullscreen() {
+            const docEl = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(function () {});
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(function () {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function updateFullscreenIcon() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            document.getElementById('fs-icon-enter').classList.toggle('hidden', isFs);
+            document.getElementById('fs-icon-exit').classList.toggle('hidden', !isFs);
+        }
+
+        document.addEventListener('fullscreenchange', updateFullscreenIcon);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            const swCode = `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));`;
+            try {
+                const swBlob = new Blob([swCode], { type: 'text/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(function () {});
+            } catch (e) {}
+        }
+
+        // Initiera när sidan laddas
+        window.onload = function () {
+            renderBoard();
+        };
+    </script>
+</body>
+</html>
