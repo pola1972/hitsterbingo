@@ -1,5 +1,5 @@
 // Höj versionsnumret när du ändrar någon fil
-const CACHE = 'hitster-v3';
+const CACHE = 'hitster-v4';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

@@ -276,18 +276,21 @@
         </div>
 
         <!-- Växlare: Nybörjare / Expert / Kaos -->
-        <div class="w-full p-1 rounded-2xl bg-slate-900/90 border border-slate-800 grid grid-cols-2 gap-1 shadow-inner">
-            <button id="tab-a" type="button" onclick="switchSide('A')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40">
+        <div class="w-full p-1 rounded-2xl bg-slate-900/90 border border-slate-800 grid gap-1 shadow-inner" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+            <button id="tab-a" style="grid-column:span 2" type="button" onclick="switchSide('A')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40">
                 <span class="font-display">NYBÖRJARE</span>
             </button>
-            <button id="tab-b" type="button" onclick="switchSide('B')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
+            <button id="tab-b" style="grid-column:span 2" type="button" onclick="switchSide('B')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
                 <span class="font-display">EXPERT</span>
             </button>
-            <button id="tab-c" type="button" onclick="switchSide('C')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
+            <button id="tab-c" style="grid-column:span 2" type="button" onclick="switchSide('C')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
                 <span class="font-display">KAOS</span>
             </button>
-            <button id="tab-d" type="button" onclick="switchSide('D')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
+            <button id="tab-d" style="grid-column:span 3" type="button" onclick="switchSide('D')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
                 <span class="font-display">SLUMP</span>
+            </button>
+            <button id="tab-e" style="grid-column:span 3" type="button" onclick="switchSide('E')" class="py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white">
+                <span class="font-display">ULTIMATE</span>
             </button>
         </div>
     </header>
@@ -540,9 +543,33 @@
             }
         };
 
+        // Slump och Ultimate byggs av kategorierna från de tre nivåerna
+        const LEVELS = ['A', 'B', 'C'];
+        const COLORS = SIDES.A.sectors.map(function (s) { return s.color; });
+
+        function fromLevel(key, color) {
+            const sector = SIDES[key].sectors.find(function (s) { return s.color === color; });
+            return Object.assign({ level: SIDES[key].name }, sector);
+        }
+
+        // Slump: en bit per färg, hämtad från en lottad nivå
+        function randomMix() {
+            return COLORS.map(function (color) {
+                return fromLevel(LEVELS[Math.floor(Math.random() * LEVELS.length)], color);
+            });
+        }
+
+        SIDES.D = { name: 'Slump', short: 'Slump', sectors: randomMix() };
+        SIDES.E = {
+            name: 'Ultimate',
+            short: 'Ultimate',
+            sectors: LEVELS.flatMap(function (key) {
+                return COLORS.map(function (color) { return fromLevel(key, color); });
+            })
+        };
+
         // --- 2. TILLSTÅND ---
         let currentSide = 'A';
-        let randomMode = false; // Slumpläge: nivån lottas vid varje snurr
         let isSpinning = false;
         let currentRotation = 0;
         let soundEnabled = true;
@@ -708,6 +735,7 @@
             const rIcon = 180;
             const rColorText = 250;
             const sectorAngle = 360 / side.sectors.length;
+            const many = side.sectors.length > 5;
 
             let markup = `<defs>
                 <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
@@ -747,13 +775,13 @@
                 markup += `<g class="sector-group" id="sector-${i}" style="color: ${sector.color}; cursor: pointer;" onclick="previewSector(${i})">
                     <path d="${pathD}" fill="${sector.color}" fill-opacity="0.08" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
                     <g transform="translate(${colorTextPos.x}, ${colorTextPos.y}) rotate(${midAngle})">
-                        <text x="0" y="5" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="14" font-weight="800" letter-spacing="1.5" fill="${sector.color}" fill-opacity="0.95">${sector.colorName}</text>
+                        <text x="0" y="5" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="${many ? 11 : 14}" font-weight="800" letter-spacing="${many ? 0.5 : 1.5}" fill="${sector.color}" fill-opacity="0.95">${sector.colorName}</text>
                     </g>
-                    <g transform="translate(${iconPos.x}, ${iconPos.y}) rotate(${midAngle})" filter="url(#neonGlow)">
+                    <g transform="translate(${iconPos.x}, ${iconPos.y}) rotate(${midAngle}) scale(${many ? 0.6 : 1})" filter="url(#neonGlow)">
                         ${getIconMarkup(sector.icon, sector.color)}
                     </g>
                     <line x1="${lineStart.x}" y1="${lineStart.y}" x2="${lineEnd.x}" y2="${lineEnd.y}" stroke="${sector.color}" stroke-width="2.5" stroke-opacity="0.65" />
-                    <text x="${letterPos.x}" y="${letterPos.y + 4}" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="800" fill="rgba(255,255,255,0.65)">${side.labelLetter}</text>
+                    <text x="${letterPos.x}" y="${letterPos.y + 4}" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="11" font-weight="800" fill="rgba(255,255,255,0.65)">${side.labelLetter || ''}</text>
                 </g>`;
             });
 
@@ -785,42 +813,28 @@
             showResult(sector);
         }
 
-        // --- 6. BYT SIDA (A / B / C) ---
+        // --- 6. BYT SPELLÄGE ---
+        const TAB_BASE = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 ';
+        const TAB_ACTIVE = {
+            A: 'bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40',
+            B: 'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-900/40',
+            C: 'bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg shadow-amber-900/40',
+            D: 'bg-gradient-to-r from-fuchsia-600 via-purple-600 to-sky-500 text-white shadow-lg',
+            E: 'bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg'
+        };
+
         function switchSide(side) {
-            if (isSpinning) return;
-            const random = side === 'D';
-            if (random ? randomMode : (!randomMode && currentSide === side)) return;
-            randomMode = random;
-            if (!random) currentSide = side;
+            if (isSpinning || currentSide === side) return;
+            currentSide = side;
             saveSetting('side', side);
-            const tabA = document.getElementById('tab-a');
-            const tabB = document.getElementById('tab-b');
-            const tabC = document.getElementById('tab-c');
-            const tabD = document.getElementById('tab-d');
-            const inactiveClass = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 text-slate-400 hover:text-white';
-
-            tabA.className = inactiveClass;
-            tabB.className = inactiveClass;
-            tabC.className = inactiveClass;
-            tabD.className = inactiveClass;
-
-            if (side === 'A') {
-                tabA.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white shadow-lg shadow-fuchsia-900/40';
-            } else if (side === 'B') {
-                tabB.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-900/40';
-            } else if (side === 'D') {
-                tabD.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-fuchsia-600 via-purple-600 to-sky-500 text-white shadow-lg';
-            } else {
-                tabC.className = 'py-2.5 px-2 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg shadow-amber-900/40';
-            }
-
-            document.getElementById('side-badge').textContent = randomMode ? 'Slump' : SIDES[side].short;
+            Object.keys(SIDES).forEach(function (key) {
+                document.getElementById('tab-' + key.toLowerCase()).className =
+                    TAB_BASE + (key === side ? TAB_ACTIVE[key] : 'text-slate-400 hover:text-white');
+            });
+            if (side === 'D') SIDES.D.sectors = randomMix();
+            document.getElementById('side-badge').textContent = SIDES[side].short;
             renderBoard();
             resetResultCard();
-        }
-
-        function levelLabel() {
-            return randomMode ? 'Slump · ' + SIDES[currentSide].name : SIDES[currentSide].name;
         }
 
         function resetResultCard() {
@@ -828,7 +842,7 @@
             card.style.borderColor = '';
             card.style.boxShadow = '';
             document.getElementById('result-dot').style.backgroundColor = '#475569';
-            document.getElementById('result-kicker').textContent = randomMode ? 'Slump' : SIDES[currentSide].name;
+            document.getElementById('result-kicker').textContent = SIDES[currentSide].name;
             document.getElementById('result-title').textContent = 'Tryck på discokulan!';
             document.getElementById('result-title').style.color = '#ffffff';
             document.getElementById('result-desc').textContent = 'Snurra fram nästa kategori för Hitster Bingo.';
@@ -839,7 +853,7 @@
             card.style.borderColor = sector.color;
             card.style.boxShadow = `0 0 28px ${sector.glow}`;
             document.getElementById('result-dot').style.backgroundColor = sector.color;
-            document.getElementById('result-kicker').textContent = levelLabel();
+            document.getElementById('result-kicker').textContent = sector.level ? SIDES[currentSide].name + ' · ' + sector.level : SIDES[currentSide].name;
             const titleEl = document.getElementById('result-title');
             titleEl.textContent = sector.title;
             titleEl.style.color = sector.color;
@@ -851,12 +865,10 @@
             if (isSpinning) return;
             ensureAudio();
             resetTimer();
-            if (randomMode) {
-                const levels = Object.keys(SIDES);
-                currentSide = levels[Math.floor(Math.random() * levels.length)];
+            if (currentSide === 'D') {
+                SIDES.D.sectors = randomMix();
                 renderBoard();
-                document.getElementById('side-badge').textContent = SIDES[currentSide].short;
-                document.getElementById('result-kicker').textContent = levelLabel();
+                document.getElementById('result-kicker').textContent = SIDES.D.name;
             }
             clearSectorHighlights();
             isSpinning = true;
@@ -1171,7 +1183,7 @@
         (function () {
             if (loadSetting('sound') === '0') setSound(false);
             const side = loadSetting('side');
-            if (side === 'B' || side === 'C' || side === 'D') switchSide(side);
+            if (side && Object.prototype.hasOwnProperty.call(SIDES, side)) switchSide(side);
             const seconds = Number(loadSetting('timer'));
             if ([10, 15, 20, 30].includes(seconds)) selectTimerDuration(seconds);
             keepAwake();
