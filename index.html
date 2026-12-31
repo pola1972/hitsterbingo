@@ -293,6 +293,7 @@
                 <span class="font-display">ULTIMATE</span>
             </button>
         </div>
+        <p id="mode-info" class="text-xs text-slate-300 text-center">Lätta gissningar, passar alla.</p>
     </header>
 
     <!-- Huvudområde: Snurran -->
@@ -725,6 +726,12 @@
             return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
         }
 
+        // Nybörjare och Expert visar varje kategori tre gånger, jämnt fördelat
+        function boardSectors() {
+            const sectors = SIDES[currentSide].sectors;
+            return ['C', 'D', 'E'].includes(currentSide) ? sectors : sectors.concat(sectors, sectors);
+        }
+
         function renderBoard() {
             const svg = document.getElementById('board-svg');
             const side = SIDES[currentSide];
@@ -734,8 +741,9 @@
             const rInner = 98;
             const rIcon = 180;
             const rColorText = 250;
-            const sectorAngle = 360 / side.sectors.length;
-            const many = side.sectors.length > 5;
+            const fields = boardSectors();
+            const sectorAngle = 360 / fields.length;
+            const many = fields.length > 5;
 
             let markup = `<defs>
                 <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
@@ -748,7 +756,7 @@
             </defs>
             <circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="#0f0f16" stroke="rgba(255,255,255,0.12)" stroke-width="2" />`;
 
-            side.sectors.forEach(function (sector, i) {
+            fields.forEach(function (sector, i) {
                 const startAngle = i * sectorAngle - sectorAngle / 2;
                 const endAngle = startAngle + sectorAngle;
                 const midAngle = i * sectorAngle;
@@ -790,7 +798,7 @@
         }
 
         function clearSectorHighlights() {
-            const sectors = SIDES[currentSide].sectors;
+            const sectors = boardSectors();
             sectors.forEach(function (_, i) {
                 const el = document.getElementById('sector-' + i);
                 if (el) {
@@ -801,9 +809,9 @@
 
         function previewSector(index) {
             if (isSpinning) return;
-            const sector = SIDES[currentSide].sectors[index];
+            const sector = boardSectors()[index];
             clearSectorHighlights();
-            SIDES[currentSide].sectors.forEach(function (_, i) {
+            boardSectors().forEach(function (_, i) {
                 const el = document.getElementById('sector-' + i);
                 if (el) {
                     el.classList.toggle('winner', i === index);
@@ -823,6 +831,14 @@
             E: 'bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg'
         };
 
+        const MODE_INFO = {
+            A: 'Lätta gissningar, passar alla.',
+            B: 'Svårare gissningar för musiknördar.',
+            C: 'Sabotera för varandra: sudda, stjäl och skydda kryss.',
+            D: 'Slump: fem nylottade kategorier vid varje snurr.',
+            E: 'Alla 15 kategorier på samma snurra.'
+        };
+
         function switchSide(side) {
             if (isSpinning || currentSide === side) return;
             currentSide = side;
@@ -833,6 +849,7 @@
             });
             if (side === 'D') SIDES.D.sectors = randomMix();
             document.getElementById('side-badge').textContent = SIDES[side].short;
+            document.getElementById('mode-info').textContent = MODE_INFO[side];
             renderBoard();
             resetResultCard();
         }
@@ -882,7 +899,7 @@
             document.getElementById('result-title').style.color = '#ffffff';
             document.getElementById('result-desc').textContent = 'Vilken kategori blir det?';
 
-            const numSectors = SIDES[currentSide].sectors.length;
+            const numSectors = boardSectors().length;
             const sectorAngle = 360 / numSectors;
             const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const extraSpins = calm ? 0 : 5 + Math.floor(Math.random() * 4);
@@ -926,9 +943,9 @@
                     btnCenter.disabled = false;
                     btnMain.disabled = false;
                     const winnerIdx = getSectorAtAngle(currentRotation);
-                    const winnerSector = SIDES[currentSide].sectors[winnerIdx];
+                    const winnerSector = boardSectors()[winnerIdx];
                     clearSectorHighlights();
-                    SIDES[currentSide].sectors.forEach(function (_, i) {
+                    boardSectors().forEach(function (_, i) {
                         const el = document.getElementById('sector-' + i);
                         if (el) {
                             el.classList.toggle('winner', i === winnerIdx);
